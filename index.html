@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Services Tax Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); border-bottom: 1px solid #1e40af33; padding: 2rem; text-align: center; }
+  header h1 { font-size: 2rem; font-weight: 700; color: #60a5fa; }
+  header p { color: #94a3b8; margin-top: 0.5rem; }
+  .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; color: #93c5fd; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.4rem; margin-top: 1rem; }
+  label:first-of-type { margin-top: 0; }
+  select, input { width: 100%; padding: 0.6rem 0.8rem; background: #0f172a; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+  select:focus, input:focus { border-color: #3b82f6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:600px) { .grid2 { grid-template-columns: 1fr; } }
+  button { width: 100%; margin-top: 1.5rem; padding: 0.85rem; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  button:hover { background: #1d4ed8; }
+  #result { display: none; }
+  .result-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .badge { padding: 0.3rem 0.9rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; }
+  .badge.taxable { background: #dc262622; color: #f87171; border: 1px solid #dc262655; }
+  .badge.exempt { background: #16a34a22; color: #4ade80; border: 1px solid #16a34a55; }
+  .badge.partial { background: #d9770622; color: #fb923c; border: 1px solid #d9770655; }
+  .badge.varies { background: #7c3aed22; color: #a78bfa; border: 1px solid #7c3aed55; }
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .stat { background: #0f172a; border-radius: 8px; padding: 1rem; text-align: center; }
+  .stat .val { font-size: 1.5rem; font-weight: 700; color: #60a5fa; }
+  .stat .lbl { font-size: 0.75rem; color: #64748b; margin-top: 0.2rem; }
+  .rule-list { margin-top: 1rem; }
+  .rule { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem; border-radius: 8px; background: #0f172a; margin-bottom: 0.5rem; font-size: 0.9rem; }
+  .rule .icon { font-size: 1.1rem; flex-shrink: 0; }
+  .rule .text strong { display: block; color: #cbd5e1; margin-bottom: 0.2rem; }
+  .rule .text span { color: #94a3b8; font-size: 0.82rem; }
+  .sources { margin-top: 0.75rem; font-size: 0.78rem; color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌐 Digital Services Taxability</h1>
+  <p>Determine sales &amp; VAT tax obligations for digital products and services</p>
+</header>
+<div class="container">
+  <div class="card">
+    <h2>⚙️ Service Details</h2>
+    <div class="grid2">
+      <div>
+        <label>Service Type</label>
+        <select id="serviceType">
+          <option value="">-- Select --</option>
+          <option value="saas">SaaS (Software as a Service)</option>
+          <option value="streaming">Streaming Media (Video/Audio)</option>
+          <option value="ebooks">eBooks &amp; Digital Publications</option>
+          <option value="games">Digital Games &amp; Apps</option>
+          <option value="cloud">Cloud Storage / IaaS / PaaS</option>
+          <option value="marketplace">Online Marketplace / Platform</option>
+          <option value="advertising">Digital Advertising</option>
+          <option value="data">Data Services / APIs</option>
+          <option value="education">Online Education / eLearning</option>
+          <option value="consulting">Remote Consulting / Freelance</option>
+        </select>
+      </div>
+      <div>
+        <label>Customer Location</label>
+        <select id="jurisdiction">
+          <option value="">-- Select --</option>
+          <optgroup label="United States">
+            <option value="us-ca">California</option>
+            <option value="us-tx">Texas</option>
+            <option value="us-ny">New York</option>
+            <option value="us-wa">Washington</option>
+            <option value="us-fl">Florida</option>
+            <option value="us-il">Illinois</option>
+            <option value="us-pa">Pennsylvania</option>
+            <option value="us-oh">Ohio</option>
+          </optgroup>
+          <optgroup label="European Union">
+            <option value="eu-de">Germany</option>
+            <option value="eu-fr">France</option>
+            <option value="eu-es">Spain</option>
+            <option value="eu-it">Italy</option>
+            <option value="eu-nl">Netherlands</option>
+          </optgroup>
+          <optgroup label="Other Regions">
+            <option value="uk">United Kingdom</option>
+            <option value="ca">Canada</option>
+            <option value="au">Australia</option>
+            <option value="sg">Singapore</option>
+            <option value="in">India</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <label>Customer Type</label>
+        <select id="customerType">
+          <option value="b2c">Consumer (B2C)</option>
+          <option value="b2b">Business (B2B)</option>
+        </select>
+      </div>
+      <div>
+        <label>Annual Revenue from this jurisdiction ($)</label>
+        <input type="number" id="revenue" placeholder="e.g. 150000" />
+      </div>
+    </div>
+    <button onclick="analyze()">Analyze Tax Obligations →</button>
+  </div>
+
+  <div class="card" id="result">
+    <div class="result-header">
+      <h2>📋 Tax Analysis Result</h2>
+      <span class="badge" id="statusBadge"></span>
+    </div>
+    <div class="result-grid">
+      <div class="stat"><div class="val" id="rateVal">—</div><div class="lbl">Tax Rate</div></div>
+      <div class="stat"><div class="val" id="regThreshVal">—</div><div class="lbl">Registration Threshold</div></div>
+      <div class="stat"><div class="val" id="nexusVal">—</div><div class="lbl">Nexus Triggered</div></div>
+    </div>
+    <div class="rule-list" id="ruleList"></div>
+    <div class="sources" id="sourcesText"></div>
+  </div>
+</div>
+
+<script>
+const TAX_DATA = {
+  "us-ca": {
+    name: "California", currency: "$", taxName: "Sales Tax",
+    saas: { status: "exempt", rate: "0%", notes: "SaaS is generally not subject to CA sales tax as it is considered a service, not tangible personal property." },
+    streaming: { status: "taxable", rate: "~10.25%", notes: "Video/audio streaming subscriptions are taxable in CA since 2019 under AB 147." },
+    ebooks: { status: "exempt", rate: "0%", notes: "Digital books are exempt from CA sales tax." },
+    games: { status: "taxable", rate: "~10.25%", notes: "Digital games and apps downloaded for use in CA are taxable." },
+    cloud: { status: "partial", rate: "Varies", notes: "IaaS is generally exempt; PaaS and hosted software may be taxable depending on structure." },
+    marketplace: { status: "taxable", rate: "~10.25%", notes: "Marketplace facilitators must collect and remit tax on third-party sales per CA law." },
+    advertising: { status: "exempt", rate: "0%", notes: "Advertising services are generally not subject to CA sales tax." },
+    data: { status: "partial", rate: "Varies", notes: "Sale of data/information services may be taxable if considered TPP; APIs generally exempt." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally exempt from CA sales tax." },
+    consulting: { status: "exempt", rate: "0%", notes: "Professional/consulting services are not subject to CA sales tax." },
+    threshold: "$500,000 or 200+ transactions", sources: "CA BOE, AB 147 (2019), CDTFA guidance"
+  },
+  "us-tx": {
+    name: "Texas", currency: "$", taxName: "Sales & Use Tax",
+    saas: { status: "taxable", rate: "8.25%", notes: "Texas taxes SaaS as a 'data processing service' at 80% of the charge (20% exemption)." },
+    streaming: { status: "taxable", rate: "8.25%", notes: "Streaming video and audio are taxable as 'amusement services' in Texas." },
+    ebooks: { status: "taxable", rate: "8.25%", notes: "Digital books sold electronically are taxable as 'digital automated services'." },
+    games: { status: "taxable", rate: "8.25%", notes: "Digital games are taxable as digital goods in Texas." },
+    cloud: { status: "partial", rate: "6.6%", notes: "Data processing (IaaS/cloud compute) is taxed at 80% of charge. Storage varies." },
+    marketplace: { status: "taxable", rate: "8.25%", notes: "Marketplace providers are responsible for collecting sales tax in TX." },
+    advertising: { status: "exempt", rate: "0%", notes: "Digital advertising services are generally not taxable in Texas." },
+    data: { status: "taxable", rate: "8.25%", notes: "Data processing and information services are taxable, though some exemptions apply." },
+    education: { status: "varies", rate: "Varies", notes: "Live online instruction may be exempt; prerecorded courses may be taxable." },
+    consulting: { status: "exempt", rate: "0%", notes: "Professional consulting services are generally not subject to TX sales tax." },
+    threshold: "$500,000 in annual sales", sources: "Texas Tax Code §151, Comptroller Rule 3.330"
+  },
+  "us-ny": {
+    name: "New York", currency: "$", taxName: "Sales Tax",
+    saas: { status: "taxable", rate: "4–8.875%", notes: "NY taxes SaaS as 'prewritten computer software' accessed remotely. NYC adds local tax." },
+    streaming: { status: "taxable", rate: "4–8.875%", notes: "Streaming entertainment is taxable in NY as an information service." },
+    ebooks: { status: "exempt", rate: "0%", notes: "eBooks are exempt from NY sales tax under the same rules as physical books." },
+    games: { status: "taxable", rate: "4–8.875%", notes: "Digital games are taxable as prewritten software." },
+    cloud: { status: "partial", rate: "Varies", notes: "Cloud hosting services may be taxable; IaaS is often exempt if customer controls hardware." },
+    marketplace: { status: "taxable", rate: "4–8.875%", notes: "NY requires marketplace facilitators to collect and remit sales tax." },
+    advertising: { status: "taxable", rate: "4–8.875%", notes: "NY taxes certain advertising services including targeted digital advertising." },
+    data: { status: "taxable", rate: "4–8.875%", notes: "Information services, including data services and APIs, are generally taxable in NY." },
+    education: { status: "exempt", rate: "0%", notes: "Tuition and educational instruction are generally exempt from NY sales tax." },
+    consulting: { status: "exempt", rate: "0%", notes: "Consulting and professional services are not subject to NY sales tax." },
+    threshold: "$500,000 or 100+ transactions", sources: "NY Tax Law §1101(b), TSB-M-19(3)S"
+  },
+  "us-wa": {
+    name: "Washington", currency: "$", taxName: "Sales & B&O Tax",
+    saas: { status: "taxable", rate: "10.1%", notes: "WA broadly taxes digital products including SaaS. One of the most aggressive digital tax states." },
+    streaming: { status: "taxable", rate: "10.1%", notes: "Streaming services are taxable as digital automated services." },
+    ebooks: { status: "taxable", rate: "10.1%", notes: "eBooks and digital publications are taxable digital goods in Washington." },
+    games: { status: "taxable", rate: "10.1%", notes: "Digital games and apps are taxable digital goods." },
+    cloud: { status: "taxable", rate: "10.1%", notes: "Cloud computing services, including IaaS, PaaS, and SaaS, are broadly taxable in WA." },
+    marketplace: { status: "taxable", rate: "10.1%", notes: "Marketplace facilitators must collect and remit sales tax in WA." },
+    advertising: { status: "taxable", rate: "1.5% B&O", notes: "Digital advertising subject to Business & Occupation (B&O) tax rather than sales tax." },
+    data: { status: "taxable", rate: "10.1%", notes: "Data services and APIs are generally taxable in Washington." },
+    education: { status: "varies", rate: "Varies", notes: "Non-profit education may be exempt; for-profit online courses may be taxable." },
+    consulting: { status: "taxable", rate: "1.5% B&O", notes: "Professional services are not subject to sales tax but are subject to B&O tax." },
+    threshold: "$100,000 or 200+ transactions", sources: "RCW 82.04, WAC 458-20-15503, EHB 2163"
+  },
+  "us-fl": {
+    name: "Florida", currency: "$", taxName: "Sales Tax",
+    saas: { status: "exempt", rate: "0%", notes: "Florida generally does not tax SaaS as it is considered a service, not tangible property." },
+    streaming: { status: "taxable", rate: "7%", notes: "Florida taxes video streaming under its Communications Services Tax (CST) at ~11.44%." },
+    ebooks: { status: "exempt", rate: "0%", notes: "Digital publications are generally exempt in Florida." },
+    games: { status: "exempt", rate: "0%", notes: "Digital games are generally not taxable in Florida as they are not considered tangible property." },
+    cloud: { status: "exempt", rate: "0%", notes: "Cloud computing services are generally exempt from FL sales tax." },
+    marketplace: { status: "taxable", rate: "6%", notes: "FL marketplace facilitator law requires collection on qualifying sales." },
+    advertising: { status: "exempt", rate: "0%", notes: "Digital advertising is not subject to Florida sales tax." },
+    data: { status: "exempt", rate: "0%", notes: "Information services are generally not taxable in Florida." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are exempt from FL sales tax." },
+    consulting: { status: "exempt", rate: "0%", notes: "Professional services are not subject to Florida sales tax." },
+    threshold: "$100,000 in annual sales", sources: "Florida Statute §212, Dept of Revenue TIP 21A01-04"
+  },
+  "us-il": {
+    name: "Illinois", currency: "$", taxName: "Sales & Use Tax",
+    saas: { status: "taxable", rate: "6.25%", notes: "Illinois taxes SaaS through its Retailers' Occupation Tax after Supreme Court ruling in Hartney Fuel." },
+    streaming: { status: "taxable", rate: "6.25%", notes: "Streaming services are taxable under IL amusement tax and potentially Chicago's Personal Property Lease transaction tax." },
+    ebooks: { status: "taxable", rate: "6.25%", notes: "eBooks are taxable in Illinois as digital goods." },
+    games: { status: "taxable", rate: "6.25%", notes: "Digital games are taxable in Illinois." },
+    cloud: { status: "partial", rate: "Varies", notes: "Cloud services taxability varies by city (Chicago has its own tax) and service type." },
+    marketplace: { status: "taxable", rate: "6.25%", notes: "Illinois marketplace facilitators are responsible for collecting and remitting tax." },
+    advertising: { status: "exempt", rate: "0%", notes: "Digital advertising services are generally not subject to IL state sales tax." },
+    data: { status: "varies", rate: "Varies", notes: "Data services taxability is complex in IL; consult a tax professional." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally exempt from IL sales tax." },
+    consulting: { status: "exempt", rate: "0%", notes: "Professional services are not subject to IL sales tax." },
+    threshold: "$100,000 or 200+ transactions", sources: "35 ILCS 105/2, IL Dept of Revenue Pub. 104"
+  },
+  "us-pa": {
+    name: "Pennsylvania (US)", currency: "$", taxName: "Sales Tax",
+    saas: { status: "taxable", rate: "6%", notes: "Pennsylvania taxes SaaS as a computer service." },
+    streaming: { status: "taxable", rate: "6%", notes: "Subject to Pennsylvania sales tax as a digital good or service." },
+    ebooks: { status: "taxable", rate: "6%", notes: "Subject to Pennsylvania sales tax as a digital good or service." },
+    games: { status: "taxable", rate: "6%", notes: "Subject to Pennsylvania sales tax as a digital good or service." },
+    cloud: { status: "partial", rate: "Varies", notes: "Cloud services taxability varies by specific service type." },
+    marketplace: { status: "taxable", rate: "6%", notes: "Subject to Pennsylvania sales tax as a digital good or service." },
+    advertising: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Pennsylvania." },
+    data: { status: "varies", rate: "Varies", notes: "Data service taxability depends on classification." },
+    education: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Pennsylvania." },
+    consulting: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Pennsylvania." },
+    threshold: "$100,000 or 200+ transactions", sources: "72 P.S. §7201"
+  },
+  "us-oh": {
+    name: "Ohio (US)", currency: "$", taxName: "Sales Tax",
+    saas: { status: "partial", rate: "5.75%", notes: "Ohio taxes some digital products; consult an advisor." },
+    streaming: { status: "taxable", rate: "5.75%", notes: "Subject to Ohio sales tax as a digital good or service." },
+    ebooks: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Ohio." },
+    games: { status: "taxable", rate: "5.75%", notes: "Subject to Ohio sales tax as a digital good or service." },
+    cloud: { status: "partial", rate: "Varies", notes: "Cloud services taxability varies by specific service type." },
+    marketplace: { status: "taxable", rate: "5.75%", notes: "Subject to Ohio sales tax as a digital good or service." },
+    advertising: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Ohio." },
+    data: { status: "varies", rate: "Varies", notes: "Data service taxability depends on classification." },
+    education: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Ohio." },
+    consulting: { status: "exempt", rate: "0%", notes: "Generally exempt as a service in Ohio." },
+    threshold: "$100,000 or 200+ transactions", sources: "Ohio Revised Code §5739"
+  },
+  "eu-de": {
+    name: "Germany (EU)", currency: "€", taxName: "VAT (MwSt)",
+    saas: { status: "taxable", rate: "19% (B2C) / Reverse Charge (B2B)", notes: "EU VAT applies to all digital services. B2B uses reverse charge mechanism; B2C requires VAT registration via OSS." },
+    streaming: { status: "taxable", rate: "7% (reduced) / 19%", notes: "Video streaming is 19% VAT; audio (music) streaming may qualify for reduced 7% rate." },
+    ebooks: { status: "taxable", rate: "7%", notes: "Germany applies the reduced 7% VAT rate to eBooks as of 2020 (aligned with physical books)." },
+    games: { status: "taxable", rate: "19%", notes: "Digital games are subject to the standard 19% VAT rate in Germany." },
+    cloud: { status: "taxable", rate: "19% / Reverse Charge", notes: "Cloud services (IaaS/PaaS/SaaS) are taxable. B2B typically uses reverse charge." },
+    marketplace: { status: "taxable", rate: "19%", notes: "Marketplace operators are deemed suppliers for VAT purposes under EU DAC7 rules." },
+    advertising: { status: "taxable", rate: "19% / Reverse Charge", notes: "Digital advertising is taxable. B2B typically uses reverse charge." },
+    data: { status: "taxable", rate: "19% / Reverse Charge", notes: "Data and API services are electronically supplied services subject to EU VAT." },
+    education: { status: "exempt", rate: "0% or Reduced", notes: "Educational services may be VAT-exempt in Germany under §4 UStG if certain conditions met." },
+    consulting: { status: "taxable", rate: "19% / Reverse Charge", notes: "Professional services are subject to German VAT. B2B commonly uses reverse charge." },
+    threshold: "€10,000 EU-wide OSS threshold for B2C", sources: "EU VAT Directive 2006/112/EC, §3a UStG, OSS Regulation"
+  },
+  "eu-fr": {
+    name: "France (EU)", currency: "€", taxName: "VAT (TVA)",
+    saas: { status: "taxable", rate: "20% (B2C) / Reverse Charge (B2B)", notes: "France applies standard 20% TVA to SaaS for consumers. B2B uses reverse charge." },
+    streaming: { status: "taxable", rate: "10%", notes: "France applies the intermediate 10% TVA rate to streaming services." },
+    ebooks: { status: "taxable", rate: "5.5%", notes: "France applies super-reduced 5.5% VAT to eBooks." },
+    games: { status: "taxable", rate: "20%", notes: "Digital games are subject to 20% standard TVA in France." },
+    cloud: { status: "taxable", rate: "20% / Reverse Charge", notes: "Cloud services are electronically supplied services subject to French VAT." },
+    marketplace: { status: "taxable", rate: "20%", notes: "Under EU rules, marketplace operators are deemed suppliers for most digital goods." },
+    advertising: { status: "taxable", rate: "20% / Reverse Charge", notes: "France also imposes a 3% Digital Services Tax (DST) on large digital platforms." },
+    data: { status: "taxable", rate: "20% / Reverse Charge", notes: "Data services are electronically supplied services subject to TVA." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally VAT-exempt in France." },
+    consulting: { status: "taxable", rate: "20% / Reverse Charge", notes: "Professional services subject to French TVA; B2B uses reverse charge." },
+    threshold: "€10,000 EU-wide OSS threshold for B2C", sources: "EU VAT Directive, Code Général des Impôts, French DST Law"
+  },
+  "eu-es": {
+    name: "Spain (EU)", currency: "€", taxName: "VAT",
+    saas: { status: "taxable", rate: "21% (B2C) / Reverse Charge (B2B)", notes: "Standard VAT applies. B2B uses EU reverse charge mechanism." },
+    streaming: { status: "taxable", rate: "10%", notes: "Streaming services may qualify for reduced VAT rate." },
+    ebooks: { status: "taxable", rate: "4%", notes: "eBooks qualify for super-reduced VAT rate in Spain." },
+    games: { status: "taxable", rate: "21%", notes: "Standard VAT applies to digital games." },
+    cloud: { status: "taxable", rate: "21% / Reverse Charge", notes: "Cloud services are electronically supplied services subject to VAT." },
+    marketplace: { status: "taxable", rate: "21%", notes: "Marketplace operators are deemed suppliers under EU VAT rules." },
+    advertising: { status: "taxable", rate: "21% / Reverse Charge", notes: "Digital advertising is subject to VAT." },
+    data: { status: "taxable", rate: "21% / Reverse Charge", notes: "Data services are electronically supplied services." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally VAT-exempt." },
+    consulting: { status: "taxable", rate: "21% / Reverse Charge", notes: "Professional services subject to VAT; B2B uses reverse charge." },
+    threshold: "€10,000 EU-wide OSS threshold for B2C", sources: "EU VAT Directive 2006/112/EC, OSS Regulation"
+  },
+  "eu-it": {
+    name: "Italy (EU)", currency: "€", taxName: "VAT",
+    saas: { status: "taxable", rate: "22% (B2C) / Reverse Charge (B2B)", notes: "Standard VAT applies. B2B uses EU reverse charge mechanism." },
+    streaming: { status: "taxable", rate: "10%", notes: "Streaming services may qualify for reduced VAT rate." },
+    ebooks: { status: "taxable", rate: "4%", notes: "eBooks qualify for super-reduced VAT rate in Italy." },
+    games: { status: "taxable", rate: "22%", notes: "Standard VAT applies to digital games." },
+    cloud: { status: "taxable", rate: "22% / Reverse Charge", notes: "Cloud services are electronically supplied services subject to VAT." },
+    marketplace: { status: "taxable", rate: "22%", notes: "Marketplace operators are deemed suppliers under EU VAT rules." },
+    advertising: { status: "taxable", rate: "22% / Reverse Charge", notes: "Digital advertising is subject to VAT." },
+    data: { status: "taxable", rate: "22% / Reverse Charge", notes: "Data services are electronically supplied services." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally VAT-exempt." },
+    consulting: { status: "taxable", rate: "22% / Reverse Charge", notes: "Professional services subject to VAT; B2B uses reverse charge." },
+    threshold: "€10,000 EU-wide OSS threshold for B2C", sources: "EU VAT Directive 2006/112/EC, OSS Regulation"
+  },
+  "eu-nl": {
+    name: "Netherlands (EU)", currency: "€", taxName: "VAT",
+    saas: { status: "taxable", rate: "21% (B2C) / Reverse Charge (B2B)", notes: "Standard VAT applies. B2B uses EU reverse charge mechanism." },
+    streaming: { status: "taxable", rate: "9%", notes: "Streaming services may qualify for reduced VAT rate." },
+    ebooks: { status: "taxable", rate: "9%", notes: "eBooks qualify for reduced VAT rate in the Netherlands." },
+    games: { status: "taxable", rate: "21%", notes: "Standard VAT applies to digital games." },
+    cloud: { status: "taxable", rate: "21% / Reverse Charge", notes: "Cloud services are electronically supplied services subject to VAT." },
+    marketplace: { status: "taxable", rate: "21%", notes: "Marketplace operators are deemed suppliers under EU VAT rules." },
+    advertising: { status: "taxable", rate: "21% / Reverse Charge", notes: "Digital advertising is subject to VAT." },
+    data: { status: "taxable", rate: "21% / Reverse Charge", notes: "Data services are electronically supplied services." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally VAT-exempt." },
+    consulting: { status: "taxable", rate: "21% / Reverse Charge", notes: "Professional services subject to VAT; B2B uses reverse charge." },
+    threshold: "€10,000 EU-wide OSS threshold for B2C", sources: "EU VAT Directive 2006/112/EC, OSS Regulation"
+  },
+  "uk": {
+    name: "United Kingdom", currency: "£", taxName: "VAT",
+    saas: { status: "taxable", rate: "20%", notes: "UK HMRC taxes SaaS as a digital service. Non-UK sellers must register if supplying UK consumers." },
+    streaming: { status: "taxable", rate: "20%", notes: "Video and audio streaming are taxable digital services in the UK." },
+    ebooks: { status: "taxable", rate: "0%", notes: "eBooks have a 0% VAT rate in the UK (zero-rated, same as physical books)." },
+    games: { status: "taxable", rate: "20%", notes: "Digital games are taxable digital services at 20% UK VAT." },
+    cloud: { status: "taxable", rate: "20% / Reverse Charge", notes: "Cloud services are taxable. B2B uses domestic reverse charge for construction and some digital services." },
+    marketplace: { status: "taxable", rate: "20%", notes: "UK online marketplace rules make platforms responsible for VAT on overseas seller goods." },
+    advertising: { status: "taxable", rate: "20%", notes: "Digital advertising is subject to UK VAT. UK has a 2% Digital Services Tax on revenues of large platforms." },
+    data: { status: "taxable", rate: "20% / Reverse Charge", notes: "Data and API services are taxable digital services." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally exempt from UK VAT." },
+    consulting: { status: "taxable", rate: "20%", notes: "Professional services are subject to UK VAT. Place of supply rules determine who pays." },
+    threshold: "£85,000 annual UK revenue", sources: "VATA 1994, HMRC Notice 700/1, Digital Services Tax 2020"
+  },
+  "au": {
+    name: "Australia", currency: "A$", taxName: "GST",
+    saas: { status: "taxable", rate: "10%", notes: "Australia's GST applies to digital services supplied to Australian consumers since 2017." },
+    streaming: { status: "taxable", rate: "10%", notes: "Streaming services are subject to 10% GST in Australia." },
+    ebooks: { status: "taxable", rate: "10%", notes: "eBooks are subject to GST in Australia (unlike physical books which are GST-free)." },
+    games: { status: "taxable", rate: "10%", notes: "Digital games are subject to Australian GST." },
+    cloud: { status: "taxable", rate: "10%", notes: "Cloud computing services are subject to GST in Australia." },
+    marketplace: { status: "taxable", rate: "10%", notes: "Electronic distribution platforms are responsible for collecting GST." },
+    advertising: { status: "taxable", rate: "10%", notes: "Digital advertising is subject to Australian GST." },
+    data: { status: "taxable", rate: "10%", notes: "Data services supplied to Australian consumers are subject to GST." },
+    education: { status: "exempt", rate: "0%", notes: "Many educational services are GST-free in Australia." },
+    consulting: { status: "taxable", rate: "10%", notes: "Professional services are subject to 10% GST." },
+    threshold: "A$75,000 annual Australian sales", sources: "A New Tax System (GST) Act 1999, ATO guidance on digital products"
+  },
+  "ca": {
+    name: "Canada", currency: "C$", taxName: "GST/HST + PST",
+    saas: { status: "taxable", rate: "5–15% GST/HST", notes: "Canada taxes SaaS under expanded digital economy measures (Jan 2022). Some provinces add PST." },
+    streaming: { status: "taxable", rate: "5–15%", notes: "Streaming services are subject to GST/HST across Canada." },
+    ebooks: { status: "taxable", rate: "5–15%", notes: "eBooks are taxable in Canada (unlike physical books in some provinces)." },
+    games: { status: "taxable", rate: "5–15%", notes: "Digital games are subject to GST/HST." },
+    cloud: { status: "taxable", rate: "5–15%", notes: "Cloud services are subject to Canadian GST/HST." },
+    marketplace: { status: "taxable", rate: "5–15%", notes: "Digital platform operators must register and collect GST/HST on facilitated sales." },
+    advertising: { status: "taxable", rate: "5–15%", notes: "Digital advertising supplied to Canadian clients is subject to GST/HST." },
+    data: { status: "taxable", rate: "5–15%", notes: "Data services are taxable in Canada." },
+    education: { status: "exempt", rate: "0%", notes: "Tuition fees are generally GST/HST-exempt in Canada." },
+    consulting: { status: "taxable", rate: "5–15%", notes: "Professional services are subject to GST/HST; province-specific PST may also apply." },
+    threshold: "C$30,000 in 12-month period", sources: "Excise Tax Act, CRA guidance, Budget 2021 digital economy measures"
+  },
+  "sg": {
+    name: "Singapore", currency: "S$", taxName: "GST",
+    saas: { status: "taxable", rate: "9%", notes: "Singapore taxes imported digital services under reverse charge (B2B) and overseas vendor registration (B2C)." },
+    streaming: { status: "taxable", rate: "9%", notes: "Streaming services supplied to SG consumers are subject to 9% GST." },
+    ebooks: { status: "taxable", rate: "9%", notes: "eBooks are subject to Singapore GST." },
+    games: { status: "taxable", rate: "9%", notes: "Digital games are subject to Singapore GST." },
+    cloud: { status: "taxable", rate: "9%", notes: "Cloud services are subject to Singapore GST." },
+    marketplace: { status: "taxable", rate: "9%", notes: "Digital marketplace operators may be required to collect and remit GST." },
+    advertising: { status: "taxable", rate: "9%", notes: "Digital advertising services are subject to Singapore GST." },
+    data: { status: "taxable", rate: "9%", notes: "Data services are taxable in Singapore." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally GST-exempt in Singapore." },
+    consulting: { status: "taxable", rate: "9%", notes: "Professional services are subject to GST in Singapore." },
+    threshold: "S$1 million annual global turnover + S$100K in digital services to SG", sources: "GST Act, IRAS e-Tax Guide on Digital Services"
+  },
+  "in": {
+    name: "India", currency: "₹", taxName: "GST + Equalization Levy",
+    saas: { status: "taxable", rate: "18% GST", notes: "India levies 18% GST on SaaS and also an Equalization Levy (2%) on digital services by non-Indian providers." },
+    streaming: { status: "taxable", rate: "18% GST", notes: "Streaming services are subject to 18% GST in India." },
+    ebooks: { status: "taxable", rate: "5% or 12%", notes: "eBooks may attract 5% or 12% GST depending on classification." },
+    games: { status: "taxable", rate: "28% GST", notes: "Online gaming in India is subject to 28% GST (increased from 18% in October 2023)." },
+    cloud: { status: "taxable", rate: "18% GST", notes: "Cloud and IT infrastructure services attract 18% GST." },
+    marketplace: { status: "taxable", rate: "18%", notes: "E-commerce operators in India must deduct and deposit 1% TCS (Tax Collected at Source)." },
+    advertising: { status: "taxable", rate: "18% + 6% EL", notes: "Online advertising attracts 18% GST and the 6% Equalization Levy for non-resident suppliers." },
+    data: { status: "taxable", rate: "18% GST", notes: "Data and information services are taxable at 18% GST." },
+    education: { status: "exempt", rate: "0%", notes: "Educational services are generally exempt from GST in India." },
+    consulting: { status: "taxable", rate: "18% GST", notes: "Professional services are subject to 18% GST." },
+    threshold: "₹20 lakh (general) / ₹10 lakh (special category states)", sources: "CGST Act 2017, Finance Act 2016 (Equalization Levy)"
+  }
+};
+
+function analyze() {
+  const svc = document.getElementById('serviceType').value;
+  const jur = document.getElementById('jurisdiction').value;
+  const cust = document.getElementById('customerType').value;
+  const rev = parseFloat(document.getElementById('revenue').value) || 0;
+
+  if (!svc || !jur) { alert('Please select both a service type and jurisdiction.'); return; }
+
+  const jData = TAX_DATA[jur];
+  if (!jData) { alert('Data not available for this jurisdiction.'); return; }
+
+  const sData = jData[svc];
+  const resultEl = document.getElementById('result');
+  resultEl.style.display = 'block';
+
+  const badge = document.getElementById('statusBadge');
+  const statusLabels = { taxable: '⚠️ Taxable', exempt: '✅ Exempt', partial: '🔶 Partially Taxable', varies: '❓ Varies' };
+  badge.textContent = statusLabels[sData.status] || sData.status;
+  badge.className = 'badge ' + sData.status;
+
+  document.getElementById('rateVal').textContent = sData.rate;
+  document.getElementById('regThreshVal').textContent = jData.threshold;
+
+  let nexus = '—';
+  if (jur.startsWith('us-')) {
+    const threshStr = jData.threshold;
+    const revenueMatch = threshStr.match(/\$([\d,]+)/);
+    if (revenueMatch) {
+      const revThresh = parseInt(revenueMatch[1].replace(/,/g,''));
+      nexus = rev >= revThresh ? '✅ Yes' : '❌ Not yet';
+    }
+  } else {
+    nexus = rev > 0 ? 'Check threshold' : '—';
+  }
+  document.getElementById('nexusVal').textContent = nexus;
+
+  const rules = [];
+  rules.push({ icon: '📌', title: 'Taxability Status', detail: sData.notes });
+
+  if (cust === 'b2b' && !jur.startsWith('us-')) {
+    rules.push({ icon: '🔄', title: 'B2B Reverse Charge May Apply', detail: 'In most non-US jurisdictions, B2B cross-border digital services use the reverse charge mechanism — the customer self-accounts for VAT. You may not need to register if all customers are registered businesses.' });
+  }
+  if (cust === 'b2c') {
+    rules.push({ icon: '🌍', title: 'B2C Registration Requirement', detail: `For B2C sales, you typically must register for ${jData.taxName} in ${jData.name} once you exceed the registration threshold: ${jData.threshold}.` });
+  }
+  if (jur.startsWith('eu-') || jur === 'uk') {
+    rules.push({ icon: '🏦', title: 'VAT One-Stop Shop (OSS)', detail: 'EU sellers can use the OSS system to register once and report all EU VAT centrally, instead of registering in each country. Non-EU sellers use the Non-Union OSS scheme.' });
+  }
+  if (sData.status === 'taxable' && rev > 0) {
+    const rateClean = parseFloat(sData.rate.replace('%','').split('–')[0].replace('~',''));
+    if (!isNaN(rateClean)) {
+      const est = (rev * rateClean / 100).toLocaleString('en-US', {style:'currency', currency:'USD'});
+      rules.push({ icon: '💰', title: 'Estimated Annual Tax Liability', detail: `Based on your revenue of $${rev.toLocaleString()} and the ${sData.rate} rate, your estimated tax exposure is approximately ${est}. This is an estimate — consult a tax professional.` });
+    }
+  }
+  rules.push({ icon: '⚖️', title: 'Disclaimer', detail: 'This tool provides general guidance only and does not constitute legal or tax advice. Tax laws change frequently. Always consult a qualified tax professional for your specific situation.' });
+
+  document.getElementById('ruleList').innerHTML = rules.map(r =>
+    `<div class="rule"><span class="icon">${r.icon}</span><div class="text"><strong>${r.title}</strong><span>${r.detail}</span></div></div>`
+  ).join('');
+  document.getElementById('sourcesText').textContent = '📚 Sources: ' + jData.sources;
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
